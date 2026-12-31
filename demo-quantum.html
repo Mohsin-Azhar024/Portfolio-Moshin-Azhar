@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Key Distribution: live demo | Malik Mohsin Azhar</title>
+<meta name="description" content="Simulate a quantum key exchange and see how an eavesdropper is noticed.">
+<link rel="stylesheet" href="demo.css">
+<style>
+label.box{display:block;margin:14px 0}
+.scroll{overflow-x:auto}
+.scroll td,.scroll th{text-align:center;white-space:nowrap}
+.big{font-size:3rem;font-weight:700;color:#4fd1c5;margin:0}
+.kept{color:#4fd1c5;font-weight:700}
+.wrong{color:#ff9b9b;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">Back to portfolio</a>
+<h1>Quantum Cryptography: Secure Key Exchange</h1>
+<p class="lead">Two people, Alice and Bob, want to agree on a secret key. With quantum key distribution they can notice when somebody listens in.</p>
+<p class="note">Illustration of the topic of my research project at the University of Sargodha. This is a simplified simulation of the BB84 protocol with random numbers in your browser, without real quantum hardware and without noise on the line.</p>
+<section class="card">
+<h2>1. Send 400 light particles</h2>
+<label class="box"><input type="checkbox" id="eve"> An eavesdropper (Eve) measures every particle on the way</label>
+<button id="run">Run the exchange</button>
+<p class="big" id="rate"></p>
+<p id="text" role="status"></p>
+</section>
+<section class="card">
+<h2>2. The first 12 particles</h2>
+<div class="scroll"><table><thead><tr><th>No.</th><th>Alice's bit</th><th>Alice's basis</th><th>Bob's basis</th><th>Bob's bit</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section class="card">
+<h2>How it works</h2>
+<ol>
+<li>Alice sends random bits. For each one she picks one of two ways to encode it, called a basis: + or x.</li>
+<li>Bob measures each particle in a basis that he also picks at random.</li>
+<li>Both compare only their bases, not the bits, and keep the cases where the basis was the same. That is about half.</li>
+<li>They compare a sample of the kept bits. Eve has to guess the basis too, and her wrong guesses change about 25% of these bits, so she is noticed.</li>
+</ol>
+<p class="note">For simplicity, this page compares all kept bits. In practice only a sample is compared, and those bits are then thrown away.</p>
+<p>The project covered quantum key distribution and post-quantum algorithms and was awarded 1st place at a University of Sargodha hackathon in December 2024.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const coin=()=>Math.random()<0.5?0:1;
+const sign=b=>b?"x":"+";
+const measure=(bit,basis,own)=>basis===own?bit:coin();
+function run(){
+const eve=$("eve").checked;
+let kept=0,wrong=0;
+$("rows").innerHTML="";
+for(let i=0;i<400;i++){
+const bit=coin(),a=coin(),b=coin();
+let sent=bit,basis=a;
+if(eve){const e=coin();sent=measure(sent,basis,e);basis=e}
+const got=measure(sent,basis,b);
+const same=a===b,bad=same&&got!==bit;
+if(same)kept++;
+if(bad)wrong++;
+if(i<12){
+const tr=document.createElement("tr");
+[i+1,bit,sign(a),sign(b),got,!same?"dropped":bad?"kept, wrong":"kept"].forEach((v,n)=>{
+const td=document.createElement("td");td.textContent=v;
+if(n===5&&same)td.className=bad?"wrong":"kept";
+tr.append(td);
+});
+$("rows").append(tr);
+}
+}
+const share=wrong/kept*100;
+$("rate").textContent=share.toFixed(1)+"% errors";
+$("text").textContent=wrong+" of "+kept+" kept bits are different. "+(share>11?"That is too many: somebody was listening, so the key is thrown away.":"The line looks safe, so Alice and Bob can use the key.");
+}
+$("run").onclick=run;
+$("eve").onchange=run;
+run();
+</script>
+</body>
+</html>
