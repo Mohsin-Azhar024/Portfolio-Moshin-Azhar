@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knowledge Graphs with Small LLMs: live demo | Malik Mohsin Azhar</title>
+<meta name="description" content="Interactive results: how well do two small open-weight language models turn scientific articles into knowledge graphs?">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+<a href="index.html">Back to portfolio</a>
+<h1>Knowledge Graphs with Small Open-Weight LLMs</h1>
+<p class="lead">Can a small language model on a free cloud GPU read a scientific article and turn it into a knowledge graph? I ran a published pipeline with two models on five new articles and measured the results. Explore them here.</p>
+<p class="note">Solo project at TH Köln, in progress. I designed and ran the experiments and labelled a blind sample of the answers by hand. This page shows recorded results; no model runs in your browser.</p>
+<section class="card">
+<h2>1. A piece of a real graph</h2>
+<p class="note">Four unedited triples that llama3.1:8b produced for one article. Choose an entity to see its triple.</p>
+<div id="ents"></div>
+<svg id="graph" viewBox="0 0 640 150" role="img" aria-label="Selected entity connected to its class" style="width:100%;max-width:640px"></svg>
+<pre id="triple" aria-live="polite"></pre>
+</section>
+<section class="card">
+<h2>2. Compare the models</h2>
+<div id="models"></div>
+<label>Questions <select id="q"><option value="0">The article answers (105)</option><option value="1">The article does not answer (35)</option><option value="2">All (140)</option></select></label>
+<table><tbody id="labels" aria-live="polite"></tbody></table>
+<p class="note">Labels given by a third model, mistral-nemo, which compared each answer with a passage of the article. "Right" for a question without an answer means that the model said so.</p>
+</section>
+<div class="grid" id="kpis"></div>
+<section class="card">
+<h2>3. Triples per article</h2>
+<table><tbody id="arts"></tbody></table>
+<p class="note">Three graphs of gemma3:12b are empty because the model repeated the example of the prompt instead of extracting entities.</p>
+</section>
+<section class="card">
+<h2>4. What I learned</h2>
+<p>There is no simple winner. llama3.1:8b often says "I don't know", so it rarely invents facts but misses most answers. gemma3:12b answers more and is right more often, but invents more. Both built a valid ontology; the graphs themselves are still too small to be useful.</p>
+<p>The AI judge gave the same label as I did for 22 of 30 answers (73 %, Cohen's kappa 0.52). That is enough to see large differences, not to trust single labels.</p>
+<p class="note">Limits: five articles, two models, one run each. Pipeline based on Kommineni, König-Ries and Samuel (2024), <a href="https://arxiv.org/abs/2403.08345">arXiv:2403.08345</a>.</p>
+<p><a href="https://github.com/Mohsin-Azhar024/Knowledge-Graphs-with-Open-Weight-LLMs">Project page on GitHub</a></p>
+</section>
+</main>
+<script>
+const T=[["AdamW","OptimizationTechnique"],["Batch_size","Hyperparameter"],["GPU_accelerator","HardwareResource"],["Gaussian_noise","DataAugmentationTechnique"]];
+const M=[
+{n:"llama3.1:8b",l:[[32,8,65],[33,0,2]],k:[["21.1 min","Generation time"],["422","Ontology triples"],["24","New classes"],["76 %","Answers: information missing"],["51","Graph triples"]],a:[6,7,5,14,19]},
+{n:"gemma3:12b",l:[[54,8,43],[25,1,9]],k:[["24.3 min","Generation time"],["341","Ontology triples"],["31","New classes"],["35 %","Answers: information missing"],["47","Graph triples"]],a:[0,16,31,0,0]}];
+const $=id=>document.getElementById(id);
+let m=0;
+function mark(box,i){[...$(box).children].forEach((b,k)=>{b.classList.toggle("on",k===i);b.setAttribute("aria-pressed",k===i)})}
+function add(box,text,f){const b=document.createElement("button");b.textContent=text;b.onclick=f;$(box).append(b)}
+function ent(i){mark("ents",i);const t=T[i];
+$("graph").innerHTML=`<line x1="150" y1="75" x2="460" y2="75" stroke="#b4c3d8" stroke-width="2"/><text x="285" y="62" text-anchor="middle" fill="#b4c3d8" font-size="14">is a</text><rect x="10" y="48" width="190" height="54" rx="27" fill="#4fd1c5"/><text x="105" y="80" text-anchor="middle" fill="#0b1526" font-size="15">${t[0]}</text><rect x="370" y="48" width="260" height="54" rx="10" fill="#1b3050" stroke="#4fd1c5"/><text x="500" y="80" text-anchor="middle" fill="#e8eef7" font-size="15">${t[1]}</text>`;
+$("triple").textContent=`dlprov:${t[0]} a dlprov:${t[1]} .`}
+function draw(){mark("models",m);const d=M[m],q=+$("q").value;
+const v=q<2?d.l[q]:d.l[0].map((x,i)=>x+d.l[1][i]),s=v[0]+v[1]+v[2];
+$("labels").innerHTML=["Right","Partial","Wrong"].map((n,i)=>`<tr><td style="width:15%">${n}</td><td style="width:25%">${v[i]} (${(v[i]/s*100).toFixed(0)} %)</td><td><div class="bar ${["","mid","bad"][i]}" style="width:${v[i]/s*100}%"></div></td></tr>`).join("");
+$("kpis").innerHTML=d.k.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+$("arts").innerHTML=d.a.map((x,i)=>`<tr><td style="width:25%">Article ${101+i}</td><td style="width:15%">${x}</td><td><div class="bar" style="width:${x/31*100}%"></div></td></tr>`).join("")}
+T.forEach((t,i)=>add("ents",t[0],()=>ent(i)));
+M.forEach((x,i)=>add("models",x.n,()=>{m=i;draw()}));
+$("q").onchange=draw;
+ent(0);draw();
+</script>
+</body>
+</html>
