@@ -3,114 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NexHire: live demo | Malik Mohsin Azhar</title>
-<meta name="description" content="Change a candidate profile and see how the NexHire job matching ranks invented jobs.">
-<link rel="stylesheet" href="demo.css">
-<style>
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
-.two .card{margin-top:18px;min-width:0}
-.field{display:block;margin:12px 0}
-.field select,.field input{display:block;width:100%;margin-top:4px;padding:10px;background:#0b1220;color:#e8eef7;border:1px solid #25314a;border-radius:10px;font:inherit}
-.job{border-top:1px solid #25314a;padding:12px 0}
-.bar{height:8px;background:#25314a;border-radius:4px;margin:8px 0}
-.bar div{height:8px;background:#4fd1c5;border-radius:4px}
-.off{opacity:.65}
-</style>
+<title>NexHire: Recruitment Platform | Malik Mohsin Azhar</title>
+<meta name="description" content="Interactive demo of NexHire: dashboard, job matching, candidates and interview planning with invented data.">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main>
-<a href="index.html">Back to portfolio</a>
-<h1>NexHire: Recruitment Platform</h1>
-<p class="lead">NexHire connects employers and candidates. Change the candidate profile and watch the job recommendations change with it.</p>
-<p class="note">Simulation: this page repeats the matching calculation of the app in your browser. Jobs, companies and salaries are invented, and nothing is stored or sent. The real app is built with Laravel and also has accounts, Stripe plans and Zoom interviews.</p>
-<div class="two">
-<section class="card">
-<h2>1. Candidate profile</h2>
-<label class="field">Job title<select id="title"></select></label>
-<label class="field">Skills<select id="skills"></select></label>
-<label class="field">Degree<select id="degree"></select></label>
-<label class="field">Expected salary per year (EUR)<input id="salary" type="number" min="0" max="200000" step="1000" value="48000"></label>
-</section>
-<section class="card">
-<h2>2. Recommended jobs</h2>
-<p id="state" role="status"></p>
-<div id="jobs"></div>
-</section>
+<header class="top">
+<div class="brand">Nex<span>Hire</span></div>
+<span class="tag">Demo with invented data</span>
+<nav class="right" aria-label="Links"><a href="https://github.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform">Code</a><a href="index.html">Portfolio</a></nav>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Main"></nav>
+<main class="view" id="view"></main>
 </div>
-<section class="card">
-<h2>3. Interview</h2>
-<p id="meet" role="status">Choose Plan interview next to a recommended job.</p>
-</section>
-<section class="card">
-<h2>How the matching works</h2>
-<ol>
-<li>Each job and the profile become a list of numbers: title, skills, degree, experience and salary.</li>
-<li>Text counts as 1 when the wording is identical and 0 when it is not. Experience and salary are scaled from 0 to 1.</li>
-<li>Cosine similarity compares the profile with every job.</li>
-<li>Jobs that score above 0.5 and pass a rule check are listed, best match first.</li>
-</ol>
-<p class="note">This is a similarity calculation, not a trained machine learning model. As in the app, the profile has no field for years of experience yet, so that value counts as 0.</p>
-<p><a href="https://github.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform">View the code on GitHub</a></p>
-</section>
-</main>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+<form id="book">
+<h2 id="dlgTitle">Plan interview</h2>
+<p class="mute" id="dlgText"></p>
+<label>Date<input type="date" id="date" required></label>
+<label>Time<input type="time" id="time" value="10:00" required></label>
+<label>Format<select id="format"><option>Video call</option><option>On site</option></select></label>
+<button class="btn" type="submit">Book interview</button>
+<button class="btn alt" type="button" id="cancel">Cancel</button>
+</form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
 const jobs=[
-{title:"Backend Developer",company:"Sample Software GmbH",skills:"PHP, Laravel, MySQL",degree:"Bachelor - Information Technology",years:1,salary:50000},
-{title:"Backend Developer",company:"Example Cloud AG",skills:"Python, Flask, PostgreSQL",degree:"Bachelor - Computer Science",years:2,salary:56000},
-{title:"Data Analyst",company:"Demo Energy GmbH",skills:"SQL, pandas, Power BI",degree:"Bachelor - Information Technology",years:1,salary:47000},
-{title:"Frontend Developer",company:"Muster Media GmbH",skills:"JavaScript, HTML, CSS",degree:"Bachelor - Media Informatics",years:0,salary:44000},
-{title:"IT Project Manager",company:"Beispiel Consulting",skills:"Scrum, Jira, Budgeting",degree:"Master - Business Informatics",years:5,salary:70000}
+{title:"Backend Developer",company:"Sample Software GmbH",city:"Cologne",skills:"PHP, Laravel, MySQL",degree:"Bachelor - Information Technology",years:1,salary:50000},
+{title:"Backend Developer",company:"Example Cloud AG",city:"Munich",skills:"Python, Flask, PostgreSQL",degree:"Bachelor - Computer Science",years:2,salary:56000},
+{title:"Data Analyst",company:"Demo Energy GmbH",city:"Essen",skills:"SQL, pandas, Power BI",degree:"Bachelor - Information Technology",years:1,salary:47000},
+{title:"Frontend Developer",company:"Muster Media GmbH",city:"Hamburg",skills:"JavaScript, HTML, CSS",degree:"Bachelor - Media Informatics",years:0,salary:44000},
+{title:"IT Project Manager",company:"Beispiel Consulting",city:"Frankfurt",skills:"Scrum, Jira, Budgeting",degree:"Master - Business Informatics",years:5,salary:70000}
 ];
-const unique=key=>[...new Set(jobs.map(j=>j[key]))];
+const people=[
+{name:"Lena Beispiel",title:"Backend Developer",skills:"PHP, Laravel, MySQL",degree:"Bachelor - Information Technology",salary:48000},
+{name:"Jonas Muster",title:"Data Analyst",skills:"SQL, pandas, Power BI",degree:"Bachelor - Information Technology",salary:46000},
+{name:"Sara Example",title:"Frontend Developer",skills:"JavaScript, HTML, CSS",degree:"Bachelor - Media Informatics",salary:43000},
+{name:"Emre Sample",title:"Backend Developer",skills:"Python, Flask, PostgreSQL",degree:"Bachelor - Computer Science",salary:55000},
+{name:"Nina Demo",title:"IT Project Manager",skills:"Scrum, Jira, Budgeting",degree:"Master - Business Informatics",salary:68000}
+];
+const unique=k=>[...new Set(jobs.map(j=>j[k]))];
 const vocab={title:unique("title"),skills:unique("skills"),degree:unique("degree")};
-for(const key in vocab){
-for(const v of [...vocab[key],"Other"]){const o=document.createElement("option");o.textContent=v;$(key).append(o)}
-$(key).onchange=match;
-}
-$("salary").oninput=match;
+const interviews=[];
+let page="Dashboard",person=people[0],query="",pending=null;
+
+// Matching as in the NexHire RecruitersController: one-hot text, scaled numbers, cosine similarity, rule check.
+// The candidate profile has no field for years of experience, so that value is 0.
 function vector(p,maxYears,maxSalary){
-return [
-...vocab.title.map(v=>v===p.title?1:0),
-...vocab.skills.map(v=>v===p.skills?1:0),
-...vocab.degree.map(v=>v===p.degree?1:0),
-p.years/maxYears,p.salary/maxSalary
-];
+return [...vocab.title.map(v=>v===p.title?1:0),...vocab.skills.map(v=>v===p.skills?1:0),...vocab.degree.map(v=>v===p.degree?1:0),p.years/maxYears,p.salary/maxSalary];
 }
 function cosine(a,b){
 const dot=a.reduce((s,x,i)=>s+x*b[i],0),len=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));
 return len(a)&&len(b)?dot/(len(a)*len(b)):0;
 }
-function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function match(){
-const c={title:$("title").value,skills:$("skills").value,degree:$("degree").value,years:0,salary:Math.max(0,Number($("salary").value)||0)};
+function rank(who){
+const c={...who,years:0};
 const maxYears=Math.max(1,...jobs.map(j=>j.years)),maxSalary=Math.max(1,c.salary,...jobs.map(j=>j.salary));
 const mine=vector(c,maxYears,maxSalary);
-const ranked=jobs.map(j=>{
+return jobs.map(j=>{
 const score=cosine(mine,vector(j,maxYears,maxSalary));
 const rule=(j.skills===c.skills&&j.title===c.title)||j.degree===c.degree||j.years>=c.years||j.salary>=c.salary;
 return {j,score,listed:score>0.5&&rule};
 }).sort((a,b)=>b.score-a.score);
-const n=ranked.filter(r=>r.listed).length;
-$("state").textContent=n?n+" of "+jobs.length+" jobs are recommended.":"No job scores above 0.5 for this profile.";
-$("jobs").innerHTML="";
-for(const r of ranked){
-const box=document.createElement("div");
-box.className=r.listed?"job":"job off";
-add(box,"b",r.j.title+", "+r.j.company);
-add(box,"div",r.j.skills);
-add(box,"div",r.j.degree+", "+r.j.salary.toLocaleString("en")+" EUR");
-const bar=document.createElement("div"),fill=document.createElement("div");
-bar.className="bar";fill.style.width=Math.round(r.score*100)+"%";bar.append(fill);box.append(bar);
-add(box,"div","Similarity "+r.score.toFixed(2)+(r.listed?", recommended":", not listed"));
-if(r.listed)add(box,"button","Plan interview").onclick=()=>{
-$("meet").textContent="Interview planned for "+r.j.title+" at "+r.j.company+". In the real app, the employer picks the date and a Zoom meeting is created.";
-$("meet").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function el(tag,props,...kids){
+const e=document.createElement(tag);
+for(const k in props||{}){
+if(k==="class")e.className=props[k];
+else if(k.startsWith("on"))e[k]=props[k];
+else e.setAttribute(k,props[k]);
+}
+e.append(...kids);
+return e;
+}
+const euro=n=>n.toLocaleString("en")+" EUR";
+const pct=s=>Math.round(s*100)+"%";
+function toast(text){$("toast").textContent=text;$("toast").classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("on"),2600)}
+function head(title,sub,...extra){return el("div",{class:"head"},el("div",{},el("h1",{},title),el("p",{class:"sub"},sub)),...extra)}
+function picker(){
+const s=el("select",{"aria-label":"Candidate",onchange:e=>{person=people[e.target.value];render()}});
+people.forEach((p,i)=>{const o=el("option",{value:i},p.name);o.selected=p===person;s.append(o)});
+return el("div",{},s);
+}
+function go(p){page=p;render();scrollTo(0,0)}
+
+function jobCard(r){
+const card=el("article",{class:"panel"},
+el("div",{class:"head"},el("div",{},el("h2",{style:"margin:0"},r.j.title),el("p",{class:"sub"},r.j.company+", "+r.j.city)),el("span",{class:r.listed?"score":"score low"},pct(r.score)+" match")),
+el("div",{class:"bar"},el("i",{style:"width:"+pct(r.score)})),
+el("div",{class:"chips"},...r.j.skills.split(", ").map(s=>el("span",{class:"chip"},s))),
+el("p",{class:"mute"},r.j.degree+" | "+r.j.years+"+ years | "+euro(r.j.salary)));
+card.append(r.listed?el("button",{class:"btn",onclick:()=>openBooking(person,r.j)},"Plan interview"):el("span",{class:"mute"},"Below the 50% limit, not recommended"));
+return card;
+}
+function interviewTable(){
+if(!interviews.length)return el("p",{class:"mute"},"No interviews planned yet. Open Jobs and choose Plan interview.");
+const body=el("tbody");
+[...interviews].sort((a,b)=>a.when-b.when).forEach(i=>body.append(el("tr",{},
+el("td",{},i.when.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),
+el("td",{},i.who.name),el("td",{},i.job.title+", "+i.job.company),el("td",{},i.format),
+el("td",{},el("button",{class:"btn alt","aria-label":"Cancel interview with "+i.who.name,onclick:()=>{interviews.splice(interviews.indexOf(i),1);render();toast("Interview cancelled")}},"Cancel")))));
+return el("div",{class:"scroll"},el("table",{},el("thead",{},el("tr",{},...["When","Candidate","Job","Format",""].map(t=>el("th",{},t)))),body));
+}
+
+const views={
+Dashboard(){
+const best=people.map(p=>({p,all:rank(p).filter(r=>r.listed)}));
+const total=best.reduce((s,b)=>s+b.all.length,0);
+const kpi=(n,t)=>el("div",{class:"kpi"},el("b",{},String(n)),el("span",{},t));
+const top=el("section",{class:"panel"},el("h2",{},"Best match per candidate"));
+best.forEach(b=>{const r=b.all[0];top.append(el("div",{class:"row"},el("div",{},el("b",{},b.p.name),el("div",{class:"mute"},r?r.j.title+", "+r.j.company:"No recommended job")),el("span",{class:"score"},r?pct(r.score):"-")))});
+const demand=el("section",{class:"panel"},el("h2",{},"Recommended candidates per job"));
+jobs.forEach(j=>{const n=best.filter(b=>b.all.some(r=>r.j===j)).length;demand.append(el("div",{style:"margin-bottom:14px"},el("div",{},j.title+", "+j.company+": "+n),el("div",{class:"bar"},el("i",{style:"width:"+n/people.length*100+"%"}))))});
+return [head("Dashboard","Overview of open positions and matches",el("button",{class:"btn",onclick:()=>go("Jobs")},"View matching jobs")),
+el("div",{class:"kpis"},kpi(jobs.length,"Open jobs"),kpi(people.length,"Candidates"),kpi(total,"Recommended matches"),kpi(interviews.length,"Planned interviews")),
+el("div",{class:"grid"},top,demand),
+el("section",{class:"panel",style:"margin-top:16px"},el("h2",{},"Upcoming interviews"),interviewTable())];
+},
+Jobs(){
+const list=el("div",{class:"grid"});
+const fill=()=>{
+const q=query.trim().toLowerCase();
+const found=rank(person).filter(r=>Object.values(r.j).join(" ").toLowerCase().includes(q));
+list.replaceChildren(...(found.length?found.map(jobCard):[el("p",{class:"mute"},"No job fits this search.")]));
 };
-$("jobs").append(box);
+const search=el("input",{type:"search",placeholder:"Search title, skill, company or city","aria-label":"Search jobs",oninput:e=>{query=e.target.value;fill()}});
+search.value=query;fill();
+return [head("Jobs","Ranked for "+person.name,picker()),el("div",{style:"margin-bottom:16px"},search),list];
+},
+Candidates(){
+const body=el("tbody");
+people.forEach(p=>{const r=rank(p)[0];body.append(el("tr",{},el("td",{},el("b",{},p.name)),el("td",{},p.title),el("td",{},r.listed?r.j.company:"None"),el("td",{class:"score"},r.listed?pct(r.score):"-"),el("td",{},el("button",{class:"btn alt","aria-label":"Edit profile of "+p.name,onclick:()=>{person=p;render();$("profile").scrollIntoView({behavior:"smooth"})}},"Edit"))))});
+const form=el("form",{id:"profile",class:"panel",style:"margin-top:16px"},el("h2",{},"Profile: "+person.name));
+const fields=el("div",{class:"grid"});
+[["title","Job title"],["skills","Skills"],["degree","Degree"]].forEach(([k,t])=>{
+const s=el("select",{name:k});
+[...vocab[k],"Other"].forEach(v=>{const o=el("option",{},v);o.selected=v===person[k];s.append(o)});
+fields.append(el("label",{},t,s));
+});
+fields.append(el("label",{},"Expected salary per year (EUR)",el("input",{name:"salary",type:"number",min:"0",max:"200000",step:"1000",value:person.salary,required:""})));
+form.append(fields,el("button",{class:"btn",type:"submit"},"Save and match again"));
+form.onsubmit=e=>{e.preventDefault();const d=new FormData(form);for(const k of ["title","skills","degree"])person[k]=d.get(k);person.salary=Number(d.get("salary"));go("Jobs");toast("Profile saved, jobs ranked again")};
+return [head("Candidates",people.length+" profiles in the talent pool"),el("section",{class:"panel scroll"},el("table",{},el("thead",{},el("tr",{},...["Name","Job title","Best match","Score",""].map(t=>el("th",{},t)))),body)),form];
+},
+Interviews(){return [head("Interviews","Planned conversations",el("button",{class:"btn",onclick:()=>go("Jobs")},"Plan another")),el("section",{class:"panel"},interviewTable())]},
+About(){
+const steps=["Every job and profile becomes a list of numbers: title, skills, degree, experience and salary.","Text counts as 1 when the wording is identical and 0 when it is not. Experience and salary are scaled from 0 to 1.","Cosine similarity compares the profile with every job.","Jobs above 50% that also pass the rule check are recommended, best match first."];
+return [head("How it works","The matching behind the ranking"),el("section",{class:"panel"},el("ol",{},...steps.map(s=>el("li",{},s))),
+el("p",{},"This is a similarity calculation, not a trained machine learning model. The profile has no field for years of experience yet, so that value counts as 0."),
+el("p",{class:"mute"},"This demo repeats the matching in the browser with a screen design made for the demo. All people, companies and salaries are invented, and nothing is stored or sent. The original application is built with Laravel and also has accounts, Stripe plans and Zoom interviews."))];
 }
+};
+function render(){
+$("side").replaceChildren(...Object.keys(views).map(n=>{const b=el("button",{type:"button",onclick:()=>go(n)},n==="About"?"How it works":n);if(n===page)b.setAttribute("aria-current","page");return b}));
+$("view").replaceChildren(...views[page]());
 }
-match();
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function openBooking(who,job){
+pending={who,job};
+const d=new Date();d.setDate(d.getDate()+1);$("date").min=iso(d);
+d.setDate(d.getDate()+6);while(d.getDay()%6===0)d.setDate(d.getDate()+1);
+$("date").value=iso(d);
+$("dlgText").textContent=who.name+" for "+job.title+" at "+job.company;
+$("dlg").showModal();
+}
+$("cancel").onclick=()=>$("dlg").close();
+$("book").onsubmit=e=>{
+e.preventDefault();
+const when=new Date($("date").value+"T"+$("time").value);
+if(interviews.some(i=>i.who===pending.who&&+i.when===+when)){$("dlgText").textContent=pending.who.name+" already has an interview at this time. Please choose another.";return}
+interviews.push({...pending,when,format:$("format").value});
+$("dlg").close();go("Interviews");toast("Interview booked");
+};
+render();
 </script>
 </body>
 </html>
