@@ -3,74 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resume Parser: live demo | Malik Mohsin Azhar</title>
-<meta name="description" content="Turn an invented resume into structured data, step by step, in the browser.">
-<link rel="stylesheet" href="demo.css">
+<title>Resume Parser with Generative AI | Malik Mohsin Azhar</title>
+<meta name="description" content="Interactive demo: turn an invented resume into structured, editable data and export it as JSON.">
+<link rel="stylesheet" href="app.css">
 <style>
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
-.two .card{margin-top:18px;min-width:0}
-textarea{width:100%;height:340px;background:#0b1220;color:#e8eef7;border:1px solid #25314a;border-radius:10px;padding:12px;font:14px/1.5 monospace}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}
-td{overflow-wrap:anywhere;vertical-align:top}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:34px 18px;text-align:center}
+.drop.over{border-color:var(--acc)}
+.drop input{max-width:320px;margin:12px auto 0}
+textarea{min-height:230px;font:14px/1.5 monospace;resize:vertical}
+textarea.small{min-height:70px;font:inherit}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.step{padding:10px 0;color:var(--mute)}
+.step.done{color:var(--acc)}
 </style>
 </head>
 <body>
-<main>
-<a href="index.html">Back to portfolio</a>
-<h1>Resume Parser with Generative AI</h1>
-<p class="lead">Recruiters receive resumes in many layouts. This project turns them into the same clean fields every time: name, contact, jobs and skills.</p>
-<p class="note">Simulation: in this page, simple text rules in your browser take the place of the Google Gemini model, so nothing you type leaves your device. The real app is built with Flask, reads PDF and DOCX files and sends the text to Gemini. Both sample people are invented.</p>
-<div class="two">
-<section class="card">
-<h2>1. Resume text</h2>
-<p><button id="a">Sample 1</button><button id="b">Sample 2</button></p>
-<label for="cv">You can change the text and parse it again.</label>
-<textarea id="cv" maxlength="5000" spellcheck="false"></textarea>
-<p><button id="go">Parse resume</button></p>
-</section>
-<section class="card">
-<h2>2. Result page</h2>
-<p id="state" role="status">Click Parse resume.</p>
-<table><tbody id="out"></tbody></table>
-</section>
+<header class="top">
+<div class="brand">Resume<span>Parser</span></div>
+<span class="tag">Demo with invented data</span>
+<nav class="right" aria-label="Links"><a href="https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI">Code</a><a href="index.html">Portfolio</a></nav>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Main"></nav>
+<main class="view" id="view"></main>
 </div>
-<section class="card">
-<h2>3. The JSON behind it</h2>
-<p class="note">The real app asks the model for exactly these fields and checks the answer before it is shown.</p>
-<pre id="json">No result yet</pre>
-</section>
-<section class="card">
-<h2>How the real app is built</h2>
-<p>Flask checks the file type and a 5 MB limit, pypdf and python-docx extract the text, and Gemini returns JSON. The code rejects invalid answers, splits the full name into its parts and marks missing contact details as Not Provided. Uploaded files are deleted straight after reading.</p>
-<p><a href="https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI">View the code on GitHub</a></p>
-</section>
-</main>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
-const samples=[`Anna Maria Beispiel
+const samples=[
+{file:"Anna_Beispiel.txt",role:"Backend Developer",text:`Anna Maria Beispiel
 anna.beispiel@example.com
 github.com/anna-example
 linkedin.com/in/anna-example
-
 Experience
 Backend Developer | Sample Software GmbH | 2023 to 2026
 Working Student IT | Example Logistics AG | 2021 to 2023
-
 Technical Skills
 Python, Flask, PostgreSQL, Docker
-
 Soft Skills
-Teamwork, Clear communication`,`Jonas Muster
+Teamwork, Clear communication`},
+{file:"Jonas_Muster.txt",role:"Data Analyst",text:`Jonas Muster
 jonas.muster@example.com
-
 Experience
 Data Analyst | Demo Energy GmbH | 2024 to 2026
-
 Technical Skills
 SQL, pandas, Power BI
-
 Soft Skills
-Problem solving, Presentation`];
+Problem solving, Presentation`}
+];
+const none="Not Provided",parsed=[];
+let page="Upload",current=null,draft="",fileName="";
+
 function section(text,title){
 const lines=text.split("\n").map(l=>l.trim());
 const start=lines.findIndex(l=>l.toLowerCase()===title.toLowerCase());
@@ -82,8 +66,8 @@ if(l)found.push(l);
 }
 return found;
 }
-function list(text,title){return section(text,title).join(",").split(",").map(s=>s.trim()).filter(Boolean)}
-function first(text,pattern){const m=text.match(pattern);return m?m[0]:""}
+const split=t=>t.split(",").map(s=>s.trim()).filter(Boolean);
+function first(text,pattern){const m=text.match(pattern);return m?m[0]:none}
 function extract(text){
 const top=text.split("\n").map(l=>l.trim()).find(Boolean)||"";
 return {
@@ -92,37 +76,110 @@ return {
 "GitHub Portfolio":first(text,/github\.com\/[\w-]+/i),
 "LinkedIn ID":first(text,/linkedin\.com\/in\/[\w-]+/i),
 "Employment Details":section(text,"Experience").map(l=>{const p=l.split("|").map(s=>s.trim());return {"Designation":p[0]||"","Duration":p[2]||"","Organization":p[1]||""}}),
-"Technical Skills":list(text,"Technical Skills"),
-"Soft Skills":list(text,"Soft Skills")
+"Technical Skills":split(section(text,"Technical Skills").join(",")),
+"Soft Skills":split(section(text,"Soft Skills").join(","))
 };
 }
-function row(name,value){
-const tr=document.createElement("tr");
-for(const t of [name,value]){const td=document.createElement("td");td.textContent=t;tr.append(td)}
-$("out").append(tr);
+function el(tag,props,...kids){
+const e=document.createElement(tag);
+for(const k in props||{}){
+if(k==="class")e.className=props[k];
+else if(k.startsWith("on"))e[k]=props[k];
+else e.setAttribute(k,props[k]);
 }
-function parse(){
-const text=$("cv").value;
-$("out").innerHTML="";
-if(!text.trim()){$("state").textContent="Please enter some resume text first.";$("json").textContent="No result yet";return}
-const d=extract(text),n=d["Full Name"].split(/\s+/).filter(Boolean),none="Not Provided";
-row("First name",n[0]||"");
-row("Middle name",n.slice(1,-1).join(" "));
-row("Last name",n.length>1?n[n.length-1]:"");
-row("Email",d["Email ID"]||none);
-row("GitHub",d["GitHub Portfolio"]||none);
-row("LinkedIn",d["LinkedIn ID"]||none);
-d["Employment Details"].forEach((j,i)=>row("Job "+(i+1),[j.Designation,j.Organization,j.Duration].filter(Boolean).join(", ")));
-row("Technical skills",d["Technical Skills"].join(", "));
-row("Soft skills",d["Soft Skills"].join(", "));
-$("state").textContent="Resume parsed.";
-$("json").textContent=JSON.stringify(d,null,2);
+e.append(...kids);
+return e;
 }
-function load(i){$("cv").value=samples[i];parse()}
-$("a").onclick=()=>load(0);
-$("b").onclick=()=>load(1);
-$("go").onclick=parse;
-load(0);
+function toast(text){$("toast").textContent=text;$("toast").classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("on"),2600)}
+function head(title,sub,...extra){return el("div",{class:"head"},el("div",{},el("h1",{},title),el("p",{class:"sub"},sub)),...extra)}
+function go(p){page=p;render();scrollTo(0,0)}
+
+function readFile(f){
+if(!f)return;
+if(!/\.txt$/i.test(f.name)){toast("This demo reads .txt files. The original app reads PDF and DOCX.");return}
+if(f.size>100000){toast("Please choose a text file under 100 KB.");return}
+f.text().then(t=>{draft=t;fileName=f.name;render();toast(f.name+" loaded")}).catch(()=>toast("This file could not be read."));
+}
+function start(){
+if(!draft.trim()){toast("Please choose a resume first.");return}
+const text=draft,name=fileName||"Pasted text";
+const steps=["Check the file","Read the text","Find name, contact, jobs and skills","Check the result"].map(t=>el("div",{class:"step"},t));
+page="Processing";drawSide();
+$("view").replaceChildren(head("Processing",name),el("section",{class:"panel","aria-live":"polite"},...steps));
+let i=0;
+const timer=setInterval(()=>{
+if(page!=="Processing"){clearInterval(timer);return}
+if(i<steps.length){steps[i].classList.add("done");steps[i].textContent+=": done";i++;return}
+clearInterval(timer);
+current={file:name,data:extract(text)};parsed.unshift(current);
+go("Result");toast("Resume parsed");
+},350);
+}
+
+const views={
+Upload(){
+const area=el("textarea",{maxlength:"20000",spellcheck:"false",oninput:e=>{draft=e.target.value}});
+area.value=draft;
+const drop=el("div",{class:"drop",
+ondragover:e=>{e.preventDefault();drop.classList.add("over")},
+ondragleave:()=>drop.classList.remove("over"),
+ondrop:e=>{e.preventDefault();drop.classList.remove("over");readFile(e.dataTransfer.files[0])}},
+el("h2",{},"Drop a resume here"),el("div",{class:"mute"},"Text file, read only inside your browser"),
+el("input",{type:"file",accept:".txt","aria-label":"Choose a resume file",onchange:e=>readFile(e.target.files[0])}));
+const files=el("section",{class:"panel"},el("h2",{},"Sample files"));
+samples.forEach(s=>files.append(el("div",{class:"row"},el("div",{},el("b",{},s.file),el("div",{class:"mute"},s.role)),el("button",{class:"btn alt","aria-label":"Use "+s.file,onclick:()=>{draft=s.text;fileName=s.file;start()}},"Parse"))));
+return [head("New resume","Upload a file, choose a sample or paste text"),
+el("div",{class:"grid"},el("section",{class:"panel"},drop),files),
+el("section",{class:"panel",style:"margin-top:16px"},el("label",{},"Resume text"+(fileName?": "+fileName:""),area),el("button",{class:"btn",onclick:start},"Parse resume"))];
+},
+Result(){
+if(!current)return [head("Result","No resume parsed yet",el("button",{class:"btn",onclick:()=>go("Upload")},"New resume"))];
+const d=current.data,json=el("pre",{});
+const show=()=>{json.textContent=JSON.stringify(d,null,2)};
+const field=(label,value,set)=>{const i=el("input",{oninput:e=>{set(e.target.value.trim());show()}});i.value=value;return el("label",{},label,i)};
+const n=d["Full Name"].split(/\s+/).filter(Boolean);
+const name=[n[0]||"",n.slice(1,-1).join(" "),n.length>1?n[n.length-1]:""];
+const setName=i=>v=>{name[i]=v;d["Full Name"]=name.filter(Boolean).join(" ")};
+const person=el("section",{class:"panel"},el("h2",{},"Person and contact"),
+field("First name",name[0],setName(0)),field("Middle name",name[1],setName(1)),field("Last name",name[2],setName(2)),
+...[["Email","Email ID"],["GitHub","GitHub Portfolio"],["LinkedIn","LinkedIn ID"]].map(([t,k])=>field(t,d[k],v=>{d[k]=v||none})));
+const work=el("section",{class:"panel"},el("h2",{},"Employment"));
+if(!d["Employment Details"].length)work.append(el("p",{class:"mute"},"No jobs found in this resume."));
+d["Employment Details"].forEach((j,i)=>work.append(el("h2",{class:"mute"},"Job "+(i+1)),...["Designation","Organization","Duration"].map(k=>field(k,j[k],v=>{j[k]=v}))));
+const skills=el("section",{class:"panel"},el("h2",{},"Skills"));
+["Technical Skills","Soft Skills"].forEach(k=>{
+const chips=el("div",{class:"chips"});
+const draw=()=>chips.replaceChildren(...d[k].map(s=>el("span",{class:"chip"},s)));
+const a=el("textarea",{class:"small",oninput:e=>{d[k]=split(e.target.value);draw();show()}});
+a.value=d[k].join(", ");draw();
+skills.append(el("label",{},k+", separated by commas",a),chips);
+});
+const save=()=>{
+const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));
+const a=el("a",{href:url,download:(d["Full Name"]||"resume").replace(/[^\p{L}\d]+/gu,"_")+".json"});
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("JSON exported");
+};
+show();
+return [head("Result",current.file+": check the fields and correct them if needed",el("div",{class:"actions",style:"margin:0"},el("button",{class:"btn",onclick:save},"Export JSON"),el("button",{class:"btn alt",onclick:()=>go("Upload")},"New resume"))),
+el("div",{class:"grid"},person,work,skills),
+el("section",{class:"panel",style:"margin-top:16px"},el("h2",{},"Structured output"),json)];
+},
+History(){
+const body=el("tbody");
+parsed.forEach(p=>body.append(el("tr",{},el("td",{},p.file),el("td",{},p.data["Full Name"]||none),el("td",{},p.data["Email ID"]),el("td",{},String(p.data["Technical Skills"].length)),el("td",{},el("button",{class:"btn alt",onclick:()=>{current=p;go("Result")}},"Open")))));
+return [head("History","Resumes parsed in this session"),el("section",{class:"panel scroll"},parsed.length?el("table",{},el("thead",{},el("tr",{},...["File","Name","Email","Technical skills",""].map(t=>el("th",{},t)))),body):el("p",{class:"mute"},"Nothing parsed yet."))];
+},
+About(){
+const steps=["Flask checks the file type and a 5 MB size limit.","pypdf and python-docx extract the text from PDF and DOCX files.","Google Gemini returns the fields as JSON.","The code rejects invalid answers, splits the full name and marks missing contact details as Not Provided.","Uploaded files are deleted straight after reading."];
+return [head("How it works","The original application"),el("section",{class:"panel"},el("ol",{},...steps.map(s=>el("li",{},s))),
+el("p",{},"In this demo, simple text rules in your browser take the place of Gemini, so nothing you enter leaves your device. The rules expect the headings used in the samples. The screens, editing, history and export were made for the demo, and the sample people are invented."))];
+}
+};
+function drawSide(){
+$("side").replaceChildren(...Object.keys(views).map(n=>{const b=el("button",{type:"button",onclick:()=>go(n)},{Upload:"New resume",About:"How it works"}[n]||n);if(n===page)b.setAttribute("aria-current","page");return b}));
+}
+function render(){drawSide();$("view").replaceChildren(...views[page]())}
+render();
 </script>
 </body>
 </html>
