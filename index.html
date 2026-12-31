@@ -11,7 +11,7 @@
 :root{--bg:#0b1220;--card:#141d30;--line:#25314a;--text:#e6ebf5;--soft:#a3b0c8;--accent:#4fd1c5}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{font-family:Poppins,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+body{font-family:Poppins,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:clip}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
@@ -20,12 +20,7 @@ header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 .logo{font-weight:700;color:var(--text)}
 nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92rem}
 nav a{color:var(--soft)}
-.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:44px;align-items:center;padding-top:70px;padding-bottom:60px}
-.hero img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:20px;border:1px solid var(--line)}
 h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin-bottom:10px}
-.hero p{color:var(--soft)}
-.hero .role{color:var(--accent);font-weight:600;margin-bottom:16px}
-.hero p+p+p{margin-top:12px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{padding:11px 22px;border-radius:10px;border:1px solid var(--accent);font-weight:600}
 .btn.main{background:var(--accent);color:#08201e}
@@ -33,7 +28,6 @@ section{padding:52px 0;border-top:1px solid var(--line)}
 h2{font-size:1.7rem;margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column}
-.card img{display:block;width:100%;aspect-ratio:1.91;object-fit:cover;border-radius:10px;margin-bottom:16px}
 .card h3{font-size:1.12rem;margin-bottom:8px}
 .card p{color:var(--soft);font-size:.95rem;margin-bottom:14px}
 .label{color:var(--accent);font-size:.8rem;font-weight:600;margin-bottom:6px}
@@ -44,20 +38,35 @@ h2{font-size:1.7rem;margin-bottom:22px}
 .item h3{font-size:1.08rem}
 .item p{color:var(--soft);font-size:.95rem}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-size:.88rem;text-align:center}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:36px}.hero img{max-width:320px}}
 /* Hero: portrait without background, standing in front of the large word */
-body{overflow-x:clip}
-.hero{position:relative;grid-template-columns:1.2fr 1fr;gap:0;align-items:end;padding-top:44px;padding-bottom:0}
+.hero{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:0;align-items:end;padding-top:44px;padding-bottom:0}
 .hero::before{content:"MOHSIN";position:absolute;right:10px;top:34px;font-size:clamp(5rem,17vw,12.5rem);font-weight:700;line-height:1;letter-spacing:-.02em;color:#17233d;z-index:0;pointer-events:none}
 .hero>div{position:relative;z-index:1;align-self:center;padding:40px 0 56px}
-.hero img{position:relative;z-index:2;display:block;width:114%;max-width:none;margin-left:-14%;aspect-ratio:auto;border:0;border-radius:0;filter:drop-shadow(0 0 38px rgba(79,209,197,.22));pointer-events:none}
+.hero p{color:var(--soft)}
+.hero .role{color:var(--accent);font-weight:600;margin-bottom:16px}
+.hero p+p+p{margin-top:12px}
+.hero img{position:relative;z-index:2;display:block;width:114%;max-width:none;margin-left:-14%;filter:drop-shadow(0 0 38px rgba(79,209,197,.22));pointer-events:none}
 @media(max-width:1000px){.hero h1{font-size:2.3rem}.hero{grid-template-columns:1.35fr 1fr}}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:20px}.hero::before{left:0;right:0;top:24px;text-align:center;font-size:23vw}.hero img{order:-1;width:100%;max-width:340px;margin:0 auto}.hero>div{padding:26px 0 44px}.hero h1{font-size:clamp(1.8rem,8.4vw,2.6rem)}}
+/* Selected projects: real screenshots, one project per row */
+.feature{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;padding:34px 0;border-top:1px solid var(--line)}
+.feature:first-of-type{border-top:0;padding-top:0}
+.feature:nth-of-type(even) .shot{order:2}
+.shot{display:block;overflow:hidden;border-radius:14px;border:1px solid var(--line);aspect-ratio:16/10;background:var(--card)}
+.shot img{display:block;width:102%;height:100%;object-fit:cover;object-position:left top}
+.feature h3{font-size:1.35rem;line-height:1.3;margin-bottom:10px}
+.feature p{color:var(--soft);margin-bottom:12px}
+.feature .fact{color:var(--text);border-left:3px solid var(--accent);padding-left:14px;margin-bottom:16px}
+.feature .btns{margin-top:18px}
+.feature .btn{padding:8px 16px;font-size:.92rem}
+.sub{font-size:1.3rem;margin:44px 0 18px}
+.small .card{padding:20px}
+.small .more+.more{margin-top:4px}
+@media(max-width:760px){.feature{grid-template-columns:minmax(0,1fr);gap:18px}.feature:nth-of-type(even) .shot{order:0}}
 @media(max-width:420px){.btns .btn{flex:1 1 40%;text-align:center;padding:11px 12px}.grid{grid-template-columns:1fr}.card{padding:18px}#contact .btn{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
-
 <header>
 <div class="wrap">
 <a class="logo" href="#top">Malik Mohsin Azhar</a>
@@ -70,7 +79,6 @@ body{overflow-x:clip}
 </nav>
 </div>
 </header>
-
 <main id="top">
 <div class="wrap hero">
 <div>
@@ -87,85 +95,83 @@ body{overflow-x:clip}
 </div>
 <img src="Gemini_Generated_Image_89093168d4054d81.png" alt="Portrait of Malik Mohsin Azhar">
 </div>
-
 <section id="projects">
 <div class="wrap">
-<h2>Projects</h2>
-<div class="grid">
-
-<article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_9fb0b9faf5a828c2.jpeg" alt="Masha AI voice assistant">
-<div class="label">AI, personal project</div>
-<h3>Masha: AI Voice Assistant for Windows</h3>
-<p>Hands-free control of a Windows laptop by voice: apps, files, browser and forms. Understands Urdu, English and German. The source code is private.</p>
-<div class="tags"><span>Python</span><span>Speech recognition</span><span>LLM</span></div>
+<h2>Selected projects</h2>
+<article class="feature">
+<a class="shot" href="demo-process-mining.html"><img src="Screenshot%202026-12-31%2019.09.51.png" alt="Process mining results page with key figures and ticket paths"></a>
+<div>
+<div class="label">TH Köln, group project</div>
+<h3>Process Mining Dashboard in Celonis</h3>
+<p>Why do some IT support tickets take longer and leave customers unhappy? We analysed 6,471 tickets in Celonis. I worked on data preparation, the data model and the results, and checked them in ProM.</p>
+<p class="fact">Tickets that moved back and forth between Level 2 and Level 3 were rated 1.9 of 5 on average. Tickets solved directly by Level 3 were rated 3.5.</p>
+<div class="tags"><span>Celonis</span><span>PQL</span><span>ProM</span></div>
+<div class="btns"><a class="btn main" href="demo-process-mining.html">Explore the results</a></div>
+</div>
 </article>
-
+<article class="feature">
+<a class="shot" href="demo-knowledge-graphs.html"><img loading="lazy" src="Screenshot%202026-12-31%2019.09.54.png" alt="Knowledge graph demo page showing one extracted triple"></a>
+<div>
+<div class="label">TH Köln, in progress</div>
+<h3>Knowledge Graphs with Small Open-Weight LLMs</h3>
+<p>Can a small language model on a free cloud GPU turn a scientific article into a knowledge graph? I ran a published pipeline with two models on five new articles and labelled a blind sample of the answers by hand.</p>
+<p class="fact">The demo compares both models and shows openly where they are right, partly right and wrong.</p>
+<div class="tags"><span>Python</span><span>RAG</span><span>RDF</span></div>
+<div class="btns"><a class="btn main" href="demo-knowledge-graphs.html">Explore the results</a><a class="btn" href="https://github.com/Mohsin-Azhar024/Knowledge-Graphs-with-Open-Weight-LLMs">Project page</a></div>
+</div>
+</article>
+<article class="feature">
+<a class="shot" style="aspect-ratio:2.35" href="https://drms-demo-scom.onrender.com"><img loading="lazy" src="Screenshot%202026-12-31%2019.11.08.png" alt="Sign-in page of the donor management system demo"></a>
+<div>
+<div class="label">Management system</div>
+<h3>DRMS: Donor and Resource Management System</h3>
+<p>A web application for charities to manage donors, payments, student admissions, staff and expenses in one place.</p>
+<p class="fact">Try it with demo / demo1234. All data is invented. The first page can take about a minute to load.</p>
+<div class="tags"><span>Laravel</span><span>PHP</span><span>MySQL</span><span>PHPUnit</span></div>
+<div class="btns"><a class="btn main" href="https://drms-demo-scom.onrender.com">Open live demo</a><a class="btn" href="https://github.com/Mohsin-Azhar024/Donor-Resource-Management-System-DRMS">View code</a></div>
+</div>
+</article>
+<article class="feature">
+<a class="shot" href="demo-photoid.html"><img loading="lazy" src="Screenshot%202026-12-31%2019.10.12.png" alt="PhotoID demo with a sample cart and the metafield form"></a>
+<div>
+<div class="label">E-commerce</div>
+<h3>PhotoID: Shopify Metafield Manager</h3>
+<p>Some shops need customers to confirm a condition before they pay. This Shopify app adds a required checkbox to the cart and manages custom store data through the Shopify Admin API.</p>
+<p class="fact">The demo is a simulated shop. The real app is built with Laravel, and automated tests cover reading, creating and updating the data.</p>
+<div class="tags"><span>Laravel</span><span>PHP</span><span>Shopify API</span></div>
+<div class="btns"><a class="btn main" href="demo-photoid.html">Open live demo</a><a class="btn" href="https://github.com/Mohsin-Azhar024/PhotoID-Custom-Shopify-Metafield-Manager">View code</a></div>
+</div>
+</article>
+<h2 class="sub">More projects</h2>
+<div class="grid small">
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Car-Dealership-Management-System/main/Gemini_Generated_Image_743069b1f1cad87c.jpeg" alt="Car Dealership Management System">
 <div class="label">Full-stack, client project</div>
 <h3>Car Dealership Management System</h3>
 <p>Full-stack system for a used-car dealership: public website, admin panel with inspection reports and receipts, and a backend API with database. The source code is private.</p>
 <div class="tags"><span>JavaScript</span><span>Node.js</span><span>SQLite</span><span>Nginx</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/Car-Dealership-Management-System">View project page</a>
 </article>
-
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI/main/Gemini_Generated_Image_ddd23e219c6071d9.jpeg" alt="Resume Parser web app">
-<div class="label">Generative AI</div>
-<h3>Intelligent Resume Parsing with Generative AI</h3>
-<p>Turns PDF and Word resumes into structured data with Google Gemini.</p>
-<div class="tags"><span>Python</span><span>Flask</span><span>Gemini API</span></div>
-<a class="more" href="https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI">View code</a>
+<div class="label">AI, personal project</div>
+<h3>Masha: AI Voice Assistant for Windows</h3>
+<p>Hands-free control of a Windows laptop by voice: apps, files, browser and forms. Understands Urdu, English and German. The source code is private.</p>
+<div class="tags"><span>Python</span><span>Speech recognition</span><span>LLM</span></div>
 </article>
-
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform/main/Gemini_Generated_Image_d0900777e15409f1.jpeg" alt="NexHire recruitment platform">
 <div class="label">Final year and internship project</div>
 <h3>NexHire: An AI-Powered Recruitment Platform</h3>
 <p>Connects employers and candidates: structured profiles, candidate search, paid plans with Stripe and interviews through Zoom.</p>
 <div class="tags"><span>Laravel</span><span>PHP</span><span>Stripe</span><span>Zoom</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform">View code</a>
 </article>
-
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Donor-Resource-Management-System-DRMS/main/Gemini_Generated_Image_a8c5b3cdb15365ca.jpeg" alt="DRMS donor management system">
-<div class="label">Management system</div>
-<h3>DRMS: Donor and Resource Management System</h3>
-<p>A web application for charities to manage donors, payments, student admissions, staff and expenses in one place. Sign in to the demo with demo / demo1234; the first page can take about a minute to load.</p>
-<div class="tags"><span>Laravel</span><span>PHP</span><span>MySQL</span><span>PHPUnit</span></div>
-<a class="more" href="https://drms-demo-scom.onrender.com">Open live demo</a>
-<a class="more" href="https://github.com/Mohsin-Azhar024/Donor-Resource-Management-System-DRMS">View code</a>
+<div class="label">Generative AI</div>
+<h3>Intelligent Resume Parsing with Generative AI</h3>
+<p>Turns PDF and Word resumes into structured data with Google Gemini.</p>
+<div class="tags"><span>Python</span><span>Flask</span><span>Gemini API</span></div>
+<a class="more" href="https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI">View code</a>
 </article>
-
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/PhotoID-Custom-Shopify-Metafield-Manager/main/Gemini_Generated_Image_5d527ceafe7e6b9b.jpeg" alt="PhotoID Shopify app">
-<div class="label">E-commerce</div>
-<h3>PhotoID: Shopify Metafield Manager</h3>
-<p>A Shopify app that manages custom store data (metafields) through the Shopify Admin API and adds an agreement checkbox to the cart.</p>
-<div class="tags"><span>Laravel</span><span>PHP</span><span>Shopify API</span></div>
-<a class="more" href="demo-photoid.html">Open live demo (simulated shop)</a><a class="more" href="https://github.com/Mohsin-Azhar024/PhotoID-Custom-Shopify-Metafield-Manager">View code</a>
-</article>
-
-<article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_1451b3c0ae7b2300.jpeg" alt="Process mining dashboard in Celonis">
-<div class="label">TH Köln, group project</div>
-<h3>Process Mining Dashboard in Celonis</h3>
-<p>Dashboard and KPI analysis of an IT incident process. I also carried out the check of our results in ProM.</p>
-<div class="tags"><span>Celonis</span><span>PQL</span><span>ProM</span></div><a class="more" href="demo-process-mining.html">Explore the results</a>
-</article>
-
-<article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_bc17b9b20ddc33e0.jpeg" alt="Knowledge graphs with small open-weight LLMs">
-<div class="label">TH Köln, in progress</div>
-<h3>Knowledge Graphs with Small Open-Weight LLMs</h3>
-<p>Builds knowledge graphs from scientific articles with small open-weight language models.</p>
-<div class="tags"><span>Python</span><span>RAG</span><span>RDF</span></div>
-<a class="more" href="demo-knowledge-graphs.html">Explore the results</a><a class="more" href="https://github.com/Mohsin-Azhar024/Knowledge-Graphs-with-Open-Weight-LLMs">View project page</a>
-</article>
-
-<article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/PCA-ML/main/Gemini_Generated_Image_0f02b8ac9d9ac3a1.jpeg" alt="PCA on handwritten digits">
 <div class="label">Machine learning</div>
 <h3>PCA on Handwritten Digits</h3>
 <p>A notebook showing how PCA affects a KNN classifier on handwritten digits from the Kaggle Digit Recognizer dataset.</p>
@@ -173,35 +179,28 @@ body{overflow-x:clip}
 <a class="more" href="demo-pca.html">Open live demo</a><a class="more" href="https://github.com/Mohsin-Azhar024/PCA-ML">View code</a>
 </article>
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_6aa8ec058edc5cfb.jpeg" alt="Quantum cryptography research project">
 <div class="label">University of Sargodha, research project</div>
 <h3>Quantum Cryptography: Secure Communication Protocols</h3>
 <p>Research on quantum key distribution (QKD) and post-quantum algorithms for secure communication. Awarded 1st place at a University of Sargodha hackathon in December 2024.</p>
 <div class="tags"><span>QKD</span><span>Post-quantum cryptography</span><span>Cyber security</span></div>
 </article>
-
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/EDA-Telecom/main/Gemini_Generated_Image_ab85dfcdba7e1e60.jpeg" alt="Telecom churn analysis">
 <div class="label">Data analysis</div>
 <h3>Telecom Churn: Exploratory Data Analysis</h3>
 <p>Practice project based on a Kaggle series, exploring which customers leave a telecom provider.</p>
 <div class="tags"><span>Python</span><span>pandas</span><span>Seaborn</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/EDA-Telecom">View code</a>
 </article>
-
 <article class="card">
-<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Portfolio-Moshin-Azhar/main/Gemini_Generated_Image_da2a0d34043e08bd.jpeg" alt="Personal portfolio website">
 <div class="label">Web</div>
 <h3>Personal Portfolio Website</h3>
 <p>This website, which presents my projects, experience and skills on a single page.</p>
 <div class="tags"><span>HTML</span><span>CSS</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/Portfolio-Moshin-Azhar">View code</a>
 </article>
-
 </div>
 </div>
 </section>
-
 <section id="experience">
 <div class="wrap">
 <h2>Experience</h2>
@@ -227,7 +226,6 @@ body{overflow-x:clip}
 </div>
 </div>
 </section>
-
 <section id="education">
 <div class="wrap">
 <h2>Education</h2>
@@ -248,7 +246,6 @@ body{overflow-x:clip}
 </div>
 </div>
 </section>
-
 <section id="skills">
 <div class="wrap">
 <h2>Skills</h2>
@@ -260,7 +257,6 @@ body{overflow-x:clip}
 </div>
 </div>
 </section>
-
 <section id="contact">
 <div class="wrap">
 <h2>Contact</h2>
@@ -274,8 +270,6 @@ body{overflow-x:clip}
 </div>
 </section>
 </main>
-
 <footer>&copy; 2026 Malik Mohsin Azhar</footer>
-
 </body>
 </html>
