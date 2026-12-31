@@ -1,4 +1,6 @@
-# Portfolio Website of Malik Mohsin Azhar
+# Personal Portfolio Website
+
+![Personal Portfolio Website](Gemini_Generated_Image_da2a0d34043e08bd.jpeg)
 
 A personal portfolio website that presents my background, skills and software projects on a single page.
 
