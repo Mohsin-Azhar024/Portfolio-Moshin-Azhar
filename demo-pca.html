@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCA on Handwritten Digits: live demo | Malik Mohsin Azhar</title>
+<meta name="description" content="Interactive PCA demo and the results of a KNN digit classifier with 45 instead of 784 inputs.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+<a href="index.html">Back to portfolio</a>
+<h1>PCA on Handwritten Digits</h1>
+<p class="lead">Principal component analysis (PCA) finds the directions in which data varies most, so a model can work with far fewer inputs. Try the idea with a few points, then see what it did for real handwritten digits.</p>
+<section class="card">
+<h2>1. Try PCA yourself</h2>
+<p class="note">Click into the field to add points. The line is the first principal component, calculated live in your browser.</p>
+<button id="line">Points along a line</button><button id="cloud">Round cloud</button><button id="flat">Reduce to one dimension</button><button id="clear">Clear</button>
+<svg id="plot" viewBox="0 0 600 340" role="img" aria-label="Points and their first principal component" style="display:block;width:100%;max-width:720px;background:#0b1526;border-radius:10px;cursor:crosshair"></svg>
+<p id="out" role="status"></p>
+</section>
+<section class="card">
+<h2>2. Result on real digits</h2>
+<p>Each digit is an image of 28 x 28 pixels, so 784 inputs. A k-nearest neighbours (KNN) model was trained with all pixels and with fewer PCA components.</p>
+<label>Input for the model <select id="sel"><option value="0">784 pixels</option><option value="1">200 components</option><option value="2" selected>45 components</option></select></label>
+<div class="grid" id="kpis" aria-live="polite"></div>
+<p class="note">Saved run on the Kaggle Digit Recognizer data, 8,400 test images. The number of components was chosen on the test data itself, so a separate validation set would give a fairer estimate.</p>
+</section>
+<section class="card">
+<h2>What this means</h2>
+<p>With 45 components, the model uses about 6 % of the original inputs and still classifies slightly more digits correctly.</p>
+<p><a href="https://github.com/Mohsin-Azhar024/PCA-ML">View the notebook on GitHub</a></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let pts=[],flat=false;
+const rnd=()=>Math.random()+Math.random()+Math.random()-1.5;
+function make(a,b){pts=Array.from({length:40},()=>{const t=rnd()*a,s=rnd()*b;return[300+t*.9-s*.4,170-t*.4-s*.9]});flat=false;draw()}
+function draw(){
+const n=pts.length;let h="",msg="Add at least three points.";
+let q=pts;
+if(n>2){
+const mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+let a=0,b=0,c=0;pts.forEach(p=>{const x=p[0]-mx,y=p[1]-my;a+=x*x;b+=x*y;c+=y*y});
+const w=Math.atan2(2*b,a-c)/2,u=Math.cos(w),v=Math.sin(w),r=Math.hypot(a-c,2*b),e=a+c?((a+c+r)/2)/(a+c)*100:0;
+h+=`<line x1="${mx-700*u}" y1="${my-700*v}" x2="${mx+700*u}" y2="${my+700*v}" stroke="#f2c14e" stroke-width="3"/>`;
+if(flat)q=pts.map(p=>{const t=(p[0]-mx)*u+(p[1]-my)*v;return[mx+t*u,my+t*v]});
+if(flat)h+=pts.map((p,i)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[i][0]}" y2="${q[i][1]}" stroke="#35537f"/>`).join("");
+msg=`${n} points. One component keeps ${e.toFixed(1)} % of the variance.`+(e>90?" The second dimension is hardly needed.":e<65?" Both dimensions matter here.":"");
+}
+h+=q.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#4fd1c5"/>`).join("");
+$("plot").innerHTML=h;$("out").textContent=msg;
+$("flat").classList.toggle("on",flat);$("flat").setAttribute("aria-pressed",flat);$("flat").disabled=n<3;
+}
+$("plot").onclick=ev=>{const r=$("plot").getBoundingClientRect();pts.push([(ev.clientX-r.left)*600/r.width,(ev.clientY-r.top)*340/r.height]);draw()};
+$("line").onclick=()=>make(170,18);
+$("cloud").onclick=()=>make(90,90);
+$("flat").onclick=()=>{flat=!flat;draw()};
+$("clear").onclick=()=>{pts=[];flat=false;draw()};
+const R=[[784,"97.05 %","100 %"],[200,"97.17 %","about 97 %"],[45,"97.77 %","below 90 %"]];
+function res(){const r=R[$("sel").value];$("kpis").innerHTML=[[r[0],"Inputs"],[(r[0]/784*100).toFixed(1)+" %","Of the original inputs"],[r[1],"Test accuracy"],[r[2],"Variance kept"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}
+$("sel").onchange=res;
+make(170,18);res();
+</script>
+</body>
+</html>
