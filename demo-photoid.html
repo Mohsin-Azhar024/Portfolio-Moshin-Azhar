@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoID Shopify App: live demo | Malik Mohsin Azhar</title>
+<meta name="description" content="Try the agreement checkbox of the PhotoID Shopify app in a simulated shop.">
+<link rel="stylesheet" href="demo.css">
+<style>
+dialog{background:#13223a;color:#e8eef7;border:1px solid #4fd1c5;border-radius:14px;padding:22px;max-width:420px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.two .card{margin-top:18px}
+label.box{display:block;margin:14px 0}
+input[type=text]{width:100%}
+#log{margin:0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">Back to portfolio</a>
+<h1>PhotoID: Shopify Metafield Manager</h1>
+<p class="lead">Some shops need customers to confirm a condition before they pay. This app adds a required checkbox to the cart and pauses the checkout until the customer agrees.</p>
+<p class="note">Simulated shop: this page rebuilds the behaviour of the app in the browser. It is not connected to Shopify, and nothing can be bought. The real app is built with Laravel and the Shopify Admin API.</p>
+<div class="two">
+<section class="card">
+<h2>1. Shop: the customer's cart</h2>
+<table><tbody><tr><td>Sample photo print</td><td>1 x</td><td>19.90 EUR</td></tr><tr><td><b>Total</b></td><td></td><td><b>19.90 EUR</b></td></tr></tbody></table>
+<label class="box"><input type="checkbox" id="agree"> <span class="txt"></span></label>
+<button id="checkout">Checkout</button><button id="reset">Start again</button>
+<p id="state" role="status">Try it: click Checkout without ticking the box.</p>
+</section>
+<section class="card">
+<h2>2. Admin: the metafield</h2>
+<p class="note">A metafield is a piece of custom data stored with the shop. Create it, then read or update it.</p>
+<label>Value<input type="text" id="val" maxlength="80" value="Example value"></label>
+<p><button id="create">Create</button><button id="read">Read</button><button id="update">Update</button></p>
+<pre id="json" aria-live="polite">No metafield yet</pre>
+</section>
+</div>
+<section class="card">
+<h2>3. What happens in the background</h2>
+<ol id="log"></ol>
+</section>
+<section class="card">
+<h2>How the real app is built</h2>
+<p>A theme extension places the checkbox in the cart and controls the checkout button. The Laravel backend creates, reads and updates JSON metafields; its routes are protected by Shopify authentication, and automated tests cover reading, creating and updating.</p>
+<p><a href="https://github.com/Mohsin-Azhar024/PhotoID-Custom-Shopify-Metafield-Manager">View the code on GitHub</a></p>
+</section>
+</main>
+<dialog id="pop" aria-labelledby="poptitle">
+<p id="poptitle">Please confirm before you continue to the checkout.</p>
+<label class="box"><input type="checkbox" id="agree2"> <span class="txt"></span></label>
+<p id="err" class="note" role="alert"></p>
+<button id="cancel">Cancel</button><button id="save">Save</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".txt").forEach(e=>e.textContent="I agree to the terms and conditions.");
+let field=null;
+function log(t){const l=document.createElement("li");l.textContent=t;$("log").append(l)}
+function done(){$("state").textContent="Agreement confirmed. In a real shop, the Shopify checkout opens now.";log("Checkout continues")}
+$("checkout").onclick=()=>{log("Customer clicks Checkout");
+if($("agree").checked)return done();
+log("Box not ticked: checkout is paused and the popup opens");$("agree2").checked=false;$("err").textContent="";$("pop").showModal()};
+$("save").onclick=()=>{if(!$("agree2").checked){$("err").textContent="Please agree to the terms and conditions before proceeding.";return}
+$("agree").checked=true;$("pop").close();log("Customer agrees in the popup, the cart box is ticked automatically");done()};
+$("cancel").onclick=()=>$("pop").close("cancel");
+$("pop").addEventListener("close",()=>{if(!$("agree").checked){$("state").textContent="Checkout cancelled, the customer is back in the cart.";log("Popup closed: back to the cart")}});
+$("reset").onclick=()=>{$("agree").checked=false;$("log").innerHTML="";$("state").textContent="Try it: click Checkout without ticking the box."};
+function show(){$("json").textContent=field?JSON.stringify(field,null,2):"No metafield yet"}
+$("create").onclick=()=>{if(field)return log("Create: the metafield already exists, nothing is changed");
+field={namespace:"photoId",type:"json",value:{name:$("val").value}};log("Create: new metafield in the photoId namespace");show()};
+$("read").onclick=()=>{log(field?"Read: metafield loaded":"Read: no metafield found");show()};
+$("update").onclick=()=>{if(!field)return log("Update: create the metafield first");
+if(!$("val").value.trim())return log("Update: an empty value is rejected");
+field.value.name=$("val").value;log("Update: value changed");show()};
+</script>
+</body>
+</html>
