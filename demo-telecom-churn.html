@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telecom Churn: live demo | Malik Mohsin Azhar</title>
+<meta name="description" content="Choose a customer group and see how many of these customers left their telecom provider.">
+<link rel="stylesheet" href="demo.css">
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.two .card{margin-top:18px;min-width:0}
+label.box{display:block;margin:14px 0}
+.big{font-size:3rem;font-weight:700;color:#4fd1c5;margin:0}
+.bar{height:14px;background:#25314a;border-radius:7px;margin:6px 0 16px}
+.bar div{height:14px;background:#4fd1c5;border-radius:7px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">Back to portfolio</a>
+<h1>Telecom Churn: Exploratory Data Analysis</h1>
+<p class="lead">Which customers leave their telecom provider? Two simple questions already separate loyal customers from those at risk.</p>
+<p class="note">Practice project that follows Topic 1 of the open course mlcourse.ai. The counts on this page are the results published there for 3,333 customers; the script in my repository repeats the same steps with pandas.</p>
+<div class="two">
+<section class="card">
+<h2>1. Choose a customer group</h2>
+<label class="box"><input type="checkbox" id="plan"> Has an international plan</label>
+<label class="box"><input type="checkbox" id="calls"> Called customer service more than three times</label>
+<p class="big" id="rate"></p>
+<p id="text" role="status"></p>
+</section>
+<section class="card">
+<h2>2. All four groups</h2>
+<div id="groups"></div>
+</section>
+</div>
+<section class="card">
+<h2>3. What this shows</h2>
+<p>Across all customers, 14.5% left. With an international plan it was 42.4%, and with more than three service calls 51.7%. Customers with both left in 19 of 28 cases, but that group is small.</p>
+<p>The data shows a connection, not a cause: many service calls may be a sign of a problem the customer already had.</p>
+</section>
+<section class="card">
+<h2>How the script works</h2>
+<pre>df["Many_service_calls"] = df["Customer service calls"] > 3
+pd.crosstab(df["Many_service_calls"], df["Churn"], margins=True)</pre>
+<p>A cross table counts how often two features occur together. The same step is used for the international plan.</p>
+<p><a href="https://github.com/Mohsin-Azhar024/EDA-Telecom">View the code on GitHub</a> | <a href="https://mlcourse.ai/book/topic01/topic01_pandas_data_analysis.html">Original article by Yury Kashnitsky, mlcourse.ai</a></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const groups=[
+{name:"No plan, up to three calls",plan:false,calls:false,stay:2544,left:227},
+{name:"International plan only",plan:true,calls:false,stay:177,left:118},
+{name:"More than three calls only",plan:false,calls:true,stay:120,left:119},
+{name:"Both",plan:true,calls:true,stay:9,left:19}
+];
+const share=g=>g.left/(g.left+g.stay)*100;
+for(const g of groups){
+const t=document.createElement("div"),bar=document.createElement("div"),fill=document.createElement("div");
+t.textContent=g.name+": "+share(g).toFixed(1)+"% left ("+g.left+" of "+(g.left+g.stay).toLocaleString("en")+")";
+bar.className="bar";fill.style.width=share(g)+"%";bar.append(fill);$("groups").append(t,bar);
+}
+function show(){
+const g=groups.find(x=>x.plan===$("plan").checked&&x.calls===$("calls").checked);
+$("rate").textContent=share(g).toFixed(1)+"%";
+$("text").textContent=g.left+" of "+(g.left+g.stay).toLocaleString("en")+" customers in this group left. The average of all customers is 14.5%.";
+}
+$("plan").onchange=show;
+$("calls").onchange=show;
+show();
+</script>
+</body>
+</html>
