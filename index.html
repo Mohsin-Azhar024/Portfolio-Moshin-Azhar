@@ -45,6 +45,15 @@ h2{font-size:1.7rem;margin-bottom:22px}
 .item p{color:var(--soft);font-size:.95rem}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-size:.88rem;text-align:center}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:36px}.hero img{max-width:320px}}
+/* Hero: portrait without background, standing in front of the large word */
+body{overflow-x:clip}
+.hero{position:relative;grid-template-columns:1.2fr 1fr;gap:0;align-items:end;padding-top:44px;padding-bottom:0}
+.hero::before{content:"MOHSIN";position:absolute;right:10px;top:34px;font-size:clamp(5rem,17vw,12.5rem);font-weight:700;line-height:1;letter-spacing:-.02em;color:#17233d;z-index:0;pointer-events:none}
+.hero>div{position:relative;z-index:1;align-self:center;padding:40px 0 56px}
+.hero img{position:relative;z-index:2;display:block;width:114%;max-width:none;margin-left:-14%;aspect-ratio:auto;border:0;border-radius:0;filter:drop-shadow(0 0 38px rgba(79,209,197,.22));pointer-events:none}
+@media(max-width:1000px){.hero h1{font-size:2.3rem}.hero{grid-template-columns:1.35fr 1fr}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:20px}.hero::before{left:0;right:0;top:24px;text-align:center;font-size:23vw}.hero img{order:-1;width:100%;max-width:340px;margin:0 auto}.hero>div{padding:26px 0 44px}.hero h1{font-size:clamp(1.8rem,8.4vw,2.6rem)}}
+@media(max-width:420px){.btns .btn{flex:1 1 40%;text-align:center;padding:11px 12px}.grid{grid-template-columns:1fr}.card{padding:18px}#contact .btn{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -76,7 +85,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 <a class="btn" href="mailto:malikmohsinazhar@gmail.com">Email me</a>
 </div>
 </div>
-<img src="Gemini_Generated_Image_89093168d4054d81.jpeg" alt="Portrait of Malik Mohsin Azhar">
+<img src="Gemini_Generated_Image_89093168d4054d81.png" alt="Portrait of Malik Mohsin Azhar">
 </div>
 
 <section id="projects">
@@ -152,6 +161,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 <h3>Knowledge Graphs with Small Open-Weight LLMs</h3>
 <p>Builds knowledge graphs from scientific articles with small open-weight language models.</p>
 <div class="tags"><span>Python</span><span>RAG</span><span>RDF</span></div>
+<a class="more" href="https://github.com/Mohsin-Azhar024/Knowledge-Graphs-with-Open-Weight-LLMs">View project page</a>
 </article>
 
 <article class="card">
