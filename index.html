@@ -38,16 +38,16 @@ h2{font-size:1.7rem;margin-bottom:22px}
 .item h3{font-size:1.08rem}
 .item p{color:var(--soft);font-size:.95rem}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-size:.88rem;text-align:center}
-/* Hero: portrait without background, standing in front of the large word */
+/* Hero: portrait without background */
 .hero{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:0;align-items:end;padding-top:44px;padding-bottom:0}
-.hero::before{content:"MOHSIN";position:absolute;right:10px;top:34px;font-size:clamp(5rem,17vw,12.5rem);font-weight:700;line-height:1;letter-spacing:-.02em;color:#17233d;z-index:0;pointer-events:none}
+
 .hero>div{position:relative;z-index:1;align-self:center;padding:40px 0 56px}
 .hero p{color:var(--soft)}
 .hero .role{color:var(--accent);font-weight:600;margin-bottom:16px}
 .hero p+p+p{margin-top:12px}
 .hero img{position:relative;z-index:2;display:block;width:114%;max-width:none;margin-left:-14%;filter:drop-shadow(0 0 38px rgba(79,209,197,.22));pointer-events:none}
 @media(max-width:1000px){.hero h1{font-size:2.3rem}.hero{grid-template-columns:1.35fr 1fr}}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:20px}.hero::before{left:0;right:0;top:24px;text-align:center;font-size:23vw}.hero img{order:-1;width:100%;max-width:340px;margin:0 auto}.hero>div{padding:26px 0 44px}.hero h1{font-size:clamp(1.8rem,8.4vw,2.6rem)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:20px}.hero img{order:-1;width:100%;max-width:340px;margin:0 auto}.hero>div{padding:26px 0 44px}.hero h1{font-size:clamp(1.8rem,8.4vw,2.6rem)}}
 /* Selected projects: real screenshots, one project per row */
 .feature{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;padding:34px 0;border-top:1px solid var(--line)}
 .feature:first-of-type{border-top:0;padding-top:0}
