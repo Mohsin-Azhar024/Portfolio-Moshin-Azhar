@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexHire: live demo | Malik Mohsin Azhar</title>
+<meta name="description" content="Change a candidate profile and see how the NexHire job matching ranks invented jobs.">
+<link rel="stylesheet" href="demo.css">
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.two .card{margin-top:18px;min-width:0}
+.field{display:block;margin:12px 0}
+.field select,.field input{display:block;width:100%;margin-top:4px;padding:10px;background:#0b1220;color:#e8eef7;border:1px solid #25314a;border-radius:10px;font:inherit}
+.job{border-top:1px solid #25314a;padding:12px 0}
+.bar{height:8px;background:#25314a;border-radius:4px;margin:8px 0}
+.bar div{height:8px;background:#4fd1c5;border-radius:4px}
+.off{opacity:.65}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">Back to portfolio</a>
+<h1>NexHire: Recruitment Platform</h1>
+<p class="lead">NexHire connects employers and candidates. Change the candidate profile and watch the job recommendations change with it.</p>
+<p class="note">Simulation: this page repeats the matching calculation of the app in your browser. Jobs, companies and salaries are invented, and nothing is stored or sent. The real app is built with Laravel and also has accounts, Stripe plans and Zoom interviews.</p>
+<div class="two">
+<section class="card">
+<h2>1. Candidate profile</h2>
+<label class="field">Job title<select id="title"></select></label>
+<label class="field">Skills<select id="skills"></select></label>
+<label class="field">Degree<select id="degree"></select></label>
+<label class="field">Expected salary per year (EUR)<input id="salary" type="number" min="0" max="200000" step="1000" value="48000"></label>
+</section>
+<section class="card">
+<h2>2. Recommended jobs</h2>
+<p id="state" role="status"></p>
+<div id="jobs"></div>
+</section>
+</div>
+<section class="card">
+<h2>3. Interview</h2>
+<p id="meet" role="status">Choose Plan interview next to a recommended job.</p>
+</section>
+<section class="card">
+<h2>How the matching works</h2>
+<ol>
+<li>Each job and the profile become a list of numbers: title, skills, degree, experience and salary.</li>
+<li>Text counts as 1 when the wording is identical and 0 when it is not. Experience and salary are scaled from 0 to 1.</li>
+<li>Cosine similarity compares the profile with every job.</li>
+<li>Jobs that score above 0.5 and pass a rule check are listed, best match first.</li>
+</ol>
+<p class="note">This is a similarity calculation, not a trained machine learning model. As in the app, the profile has no field for years of experience yet, so that value counts as 0.</p>
+<p><a href="https://github.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform">View the code on GitHub</a></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const jobs=[
+{title:"Backend Developer",company:"Sample Software GmbH",skills:"PHP, Laravel, MySQL",degree:"Bachelor - Information Technology",years:1,salary:50000},
+{title:"Backend Developer",company:"Example Cloud AG",skills:"Python, Flask, PostgreSQL",degree:"Bachelor - Computer Science",years:2,salary:56000},
+{title:"Data Analyst",company:"Demo Energy GmbH",skills:"SQL, pandas, Power BI",degree:"Bachelor - Information Technology",years:1,salary:47000},
+{title:"Frontend Developer",company:"Muster Media GmbH",skills:"JavaScript, HTML, CSS",degree:"Bachelor - Media Informatics",years:0,salary:44000},
+{title:"IT Project Manager",company:"Beispiel Consulting",skills:"Scrum, Jira, Budgeting",degree:"Master - Business Informatics",years:5,salary:70000}
+];
+const unique=key=>[...new Set(jobs.map(j=>j[key]))];
+const vocab={title:unique("title"),skills:unique("skills"),degree:unique("degree")};
+for(const key in vocab){
+for(const v of [...vocab[key],"Other"]){const o=document.createElement("option");o.textContent=v;$(key).append(o)}
+$(key).onchange=match;
+}
+$("salary").oninput=match;
+function vector(p,maxYears,maxSalary){
+return [
+...vocab.title.map(v=>v===p.title?1:0),
+...vocab.skills.map(v=>v===p.skills?1:0),
+...vocab.degree.map(v=>v===p.degree?1:0),
+p.years/maxYears,p.salary/maxSalary
+];
+}
+function cosine(a,b){
+const dot=a.reduce((s,x,i)=>s+x*b[i],0),len=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));
+return len(a)&&len(b)?dot/(len(a)*len(b)):0;
+}
+function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function match(){
+const c={title:$("title").value,skills:$("skills").value,degree:$("degree").value,years:0,salary:Math.max(0,Number($("salary").value)||0)};
+const maxYears=Math.max(1,...jobs.map(j=>j.years)),maxSalary=Math.max(1,c.salary,...jobs.map(j=>j.salary));
+const mine=vector(c,maxYears,maxSalary);
+const ranked=jobs.map(j=>{
+const score=cosine(mine,vector(j,maxYears,maxSalary));
+const rule=(j.skills===c.skills&&j.title===c.title)||j.degree===c.degree||j.years>=c.years||j.salary>=c.salary;
+return {j,score,listed:score>0.5&&rule};
+}).sort((a,b)=>b.score-a.score);
+const n=ranked.filter(r=>r.listed).length;
+$("state").textContent=n?n+" of "+jobs.length+" jobs are recommended.":"No job scores above 0.5 for this profile.";
+$("jobs").innerHTML="";
+for(const r of ranked){
+const box=document.createElement("div");
+box.className=r.listed?"job":"job off";
+add(box,"b",r.j.title+", "+r.j.company);
+add(box,"div",r.j.skills);
+add(box,"div",r.j.degree+", "+r.j.salary.toLocaleString("en")+" EUR");
+const bar=document.createElement("div"),fill=document.createElement("div");
+bar.className="bar";fill.style.width=Math.round(r.score*100)+"%";bar.append(fill);box.append(bar);
+add(box,"div","Similarity "+r.score.toFixed(2)+(r.listed?", recommended":", not listed"));
+if(r.listed)add(box,"button","Plan interview").onclick=()=>{
+$("meet").textContent="Interview planned for "+r.j.title+" at "+r.j.company+". In the real app, the employer picks the date and a Zoom meeting is created.";
+$("meet").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("jobs").append(box);
+}
+}
+match();
+</script>
+</body>
+</html>
