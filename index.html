@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Malik Mohsin Azhar | Software Engineer, M.Sc. Digital Sciences</title>
-<meta name="description" content="Portfolio of Malik Mohsin Azhar, software engineer and M.Sc. Digital Sciences student at TH Köln. Laravel, Python, process mining and AI projects.">
+<meta name="description" content="Portfolio of Malik Mohsin Azhar, software engineer and M.Sc. Digital Sciences student at TH Köln. Laravel, Node.js, Python, process mining and AI projects.">
 <link rel="icon" href="images/Photo.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,7 @@ section{padding:52px 0;border-top:1px solid var(--line)}
 h2{font-size:1.7rem;margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column}
+.card img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:16px}
 .card h3{font-size:1.12rem;margin-bottom:8px}
 .card p{color:var(--soft);font-size:.95rem;margin-bottom:14px}
 .label{color:var(--accent);font-size:.8rem;font-weight:600;margin-bottom:6px}
@@ -46,6 +47,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 </style>
 </head>
 <body>
+
 <header>
 <div class="wrap">
 <a class="logo" href="#top">Malik Mohsin Azhar</a>
@@ -58,12 +60,13 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 </nav>
 </div>
 </header>
+
 <main id="top">
 <div class="wrap hero">
 <div>
 <h1>Malik Mohsin Azhar</h1>
 <p class="role">Software Engineer | M.Sc. Digital Sciences student at TH Köln</p>
-<p>I build web applications with Laravel and Python, connect them to real services such as Stripe, Zoom and Shopify, and work with AI and process data. I am based in Gummersbach and looking for a working student role in Germany, on site, hybrid or remote.</p>
+<p>I build web applications with Laravel, Node.js and Python, connect them to real services such as Stripe, Zoom and Shopify, and work with AI and process data. I am based in Gummersbach and looking for a working student role in Germany, on site, hybrid or remote.</p>
 <div class="btns">
 <a class="btn main" href="#projects">See my projects</a>
 <a class="btn" href="https://github.com/Mohsin-Azhar024">GitHub</a>
@@ -73,74 +76,113 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 </div>
 <img src="images/Photo.png" alt="Portrait of Malik Mohsin Azhar">
 </div>
+
 <section id="projects">
 <div class="wrap">
 <h2>Projects</h2>
 <div class="grid">
+
 <article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_9fb0b9faf5a828c2.jpeg" alt="Masha AI voice assistant">
 <div class="label">AI, personal project</div>
-<h3>Masha Voice Assistant</h3>
-<p>A voice assistant for Windows that understands Urdu, English and German and carries out tasks on the computer. The source code is private.</p>
-<div class="tags"><span>Python</span><span>Claude</span><span>Speech recognition</span></div>
+<h3>Masha: AI Voice Assistant for Windows</h3>
+<p>Hands-free control of a Windows laptop by voice: apps, files, browser and forms. Understands Urdu, English and German. The source code is private.</p>
+<div class="tags"><span>Python</span><span>Speech recognition</span><span>LLM</span></div>
 </article>
+
 <article class="card">
-<div class="label">TH Köln, group project</div>
-<h3>Process Mining with Celonis</h3>
-<p>Analysis of an incident management dataset in Celonis. I also carried out the check of our results in ProM.</p>
-<div class="tags"><span>Celonis</span><span>ProM</span><span>Process mining</span></div>
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Car-Dealership-Management-System/main/Gemini_Generated_Image_743069b1f1cad87c.jpeg" alt="Car Dealership Management System">
+<div class="label">Full-stack, client project</div>
+<h3>Car Dealership Management System</h3>
+<p>Full-stack system for a used-car dealership: public website, admin panel with inspection reports and receipts, and a backend API with database. The source code is private.</p>
+<div class="tags"><span>JavaScript</span><span>Node.js</span><span>SQLite</span><span>Nginx</span></div>
+<a class="more" href="https://github.com/Mohsin-Azhar024/Car-Dealership-Management-System">View project page</a>
 </article>
+
 <article class="card">
-<div class="label">TH Köln, in progress</div>
-<h3>Linked Open Data and Knowledge Graphs</h3>
-<p>Builds knowledge graphs from scientific articles with small open-weight language models.</p>
-<div class="tags"><span>Python</span><span>RAG</span><span>RDF</span></div>
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI/main/Gemini_Generated_Image_ddd23e219c6071d9.jpeg" alt="Resume Parser web app">
+<div class="label">Generative AI</div>
+<h3>Intelligent Resume Parsing with Generative AI</h3>
+<p>Turns PDF and Word resumes into structured data with Google Gemini.</p>
+<div class="tags"><span>Python</span><span>Flask</span><span>Gemini API</span></div>
+<a class="more" href="https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI">View code</a>
 </article>
+
 <article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform/main/Gemini_Generated_Image_d0900777e15409f1.jpeg" alt="NexHire recruitment platform">
 <div class="label">Final year and internship project</div>
-<h3>NexHire Recruitment Platform</h3>
+<h3>NexHire: An AI-Powered Recruitment Platform</h3>
 <p>Connects employers and candidates: structured profiles, candidate search, paid plans with Stripe and interviews through Zoom.</p>
 <div class="tags"><span>Laravel</span><span>PHP</span><span>Stripe</span><span>Zoom</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/NexHire-AI-Powered-Recruitment-Platform">View code</a>
 </article>
+
 <article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Donor-Resource-Management-System-DRMS/main/Gemini_Generated_Image_a8c5b3cdb15365ca.jpeg" alt="DRMS donor management system">
 <div class="label">Management system</div>
-<h3>Donor and Resource Management</h3>
+<h3>DRMS: Donor and Resource Management System</h3>
 <p>A web application for charities to manage donors, payments, student admissions, staff and expenses in one place. Sign in to the demo with demo / demo1234; the first page can take about a minute to load.</p>
 <div class="tags"><span>Laravel</span><span>PHP</span><span>MySQL</span><span>PHPUnit</span></div>
 <a class="more" href="https://drms-demo-scom.onrender.com">Open live demo</a>
 <a class="more" href="https://github.com/Mohsin-Azhar024/Donor-Resource-Management-System-DRMS">View code</a>
 </article>
+
 <article class="card">
-<div class="label">Generative AI</div>
-<h3>Intelligent Resume Parser</h3>
-<p>Turns PDF and Word resumes into structured data with Google Gemini.</p>
-<div class="tags"><span>Python</span><span>Flask</span><span>Gemini API</span></div>
-<a class="more" href="https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI">View code</a>
-</article>
-<article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/PhotoID-Custom-Shopify-Metafield-Manager/main/Gemini_Generated_Image_5d527ceafe7e6b9b.jpeg" alt="PhotoID Shopify app">
 <div class="label">E-commerce</div>
-<h3>PhotoID for Shopify</h3>
+<h3>PhotoID: Shopify Metafield Manager</h3>
 <p>A Shopify app that manages custom store data (metafields) through the Shopify Admin API and adds an agreement checkbox to the cart.</p>
 <div class="tags"><span>Laravel</span><span>PHP</span><span>Shopify API</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/PhotoID-Custom-Shopify-Metafield-Manager">View code</a>
 </article>
+
 <article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_1451b3c0ae7b2300.jpeg" alt="Process mining dashboard in Celonis">
+<div class="label">TH Köln, group project</div>
+<h3>Process Mining Dashboard in Celonis</h3>
+<p>Dashboard and KPI analysis of an IT incident process. I also carried out the check of our results in ProM.</p>
+<div class="tags"><span>Celonis</span><span>PQL</span><span>ProM</span></div>
+</article>
+
+<article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Mohsin-Azhar024/main/Gemini_Generated_Image_bc17b9b20ddc33e0.jpeg" alt="Knowledge graphs with small open-weight LLMs">
+<div class="label">TH Köln, in progress</div>
+<h3>Knowledge Graphs with Small Open-Weight LLMs</h3>
+<p>Builds knowledge graphs from scientific articles with small open-weight language models.</p>
+<div class="tags"><span>Python</span><span>RAG</span><span>RDF</span></div>
+</article>
+
+<article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/PCA-ML/main/Gemini_Generated_Image_0f02b8ac9d9ac3a1.jpeg" alt="PCA on handwritten digits">
 <div class="label">Machine learning</div>
-<h3>Principal Component Analysis</h3>
+<h3>PCA on Handwritten Digits</h3>
 <p>A notebook showing how PCA affects a KNN classifier on handwritten digits from the Kaggle Digit Recognizer dataset.</p>
 <div class="tags"><span>Python</span><span>scikit-learn</span><span>Jupyter</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/PCA-ML">View code</a>
 </article>
+
 <article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/EDA-Telecom/main/Gemini_Generated_Image_ab85dfcdba7e1e60.jpeg" alt="Telecom churn analysis">
 <div class="label">Data analysis</div>
-<h3>Telecom Customer Churn</h3>
-<p>Exploratory analysis of a public Kaggle dataset to understand which customers leave a telecom provider.</p>
+<h3>Telecom Churn: Exploratory Data Analysis</h3>
+<p>Practice project based on a Kaggle series, exploring which customers leave a telecom provider.</p>
 <div class="tags"><span>Python</span><span>pandas</span><span>Seaborn</span></div>
 <a class="more" href="https://github.com/Mohsin-Azhar024/EDA-Telecom">View code</a>
 </article>
+
+<article class="card">
+<img loading="lazy" src="https://raw.githubusercontent.com/Mohsin-Azhar024/Portfolio-Moshin-Azhar/main/Gemini_Generated_Image_da2a0d34043e08bd.jpeg" alt="Personal portfolio website">
+<div class="label">Web</div>
+<h3>Personal Portfolio Website</h3>
+<p>This website, which presents my projects, experience and skills on a single page.</p>
+<div class="tags"><span>HTML</span><span>CSS</span></div>
+<a class="more" href="https://github.com/Mohsin-Azhar024/Portfolio-Moshin-Azhar">View code</a>
+</article>
+
 </div>
 </div>
 </section>
+
 <section id="experience">
 <div class="wrap">
 <h2>Experience</h2>
@@ -166,6 +208,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 </div>
 </div>
 </section>
+
 <section id="education">
 <div class="wrap">
 <h2>Education</h2>
@@ -186,17 +229,19 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 </div>
 </div>
 </section>
+
 <section id="skills">
 <div class="wrap">
 <h2>Skills</h2>
 <div class="grid">
-<div class="card"><h3>Backend</h3><div class="tags"><span>PHP</span><span>Laravel</span><span>Python</span><span>Flask</span><span>REST APIs</span><span>MySQL</span></div></div>
-<div class="card"><h3>Frontend</h3><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Blade</span></div></div>
+<div class="card"><h3>Backend</h3><div class="tags"><span>PHP</span><span>Laravel</span><span>Python</span><span>Flask</span><span>Node.js</span><span>REST APIs</span><span>MySQL</span><span>SQLite</span></div></div>
+<div class="card"><h3>Frontend</h3><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Blade</span><span>Tailwind CSS</span></div></div>
 <div class="card"><h3>Data and AI</h3><div class="tags"><span>Machine Learning</span><span>LLMs</span><span>scikit-learn</span><span>pandas</span><span>Celonis</span><span>ProM</span></div></div>
 <div class="card"><h3>Languages</h3><div class="tags"><span>English</span><span>German</span><span>Urdu</span></div></div>
 </div>
 </div>
 </section>
+
 <section id="contact">
 <div class="wrap">
 <h2>Contact</h2>
@@ -210,6 +255,8 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--soft);font-si
 </div>
 </section>
 </main>
+
 <footer>&copy; 2026 Malik Mohsin Azhar</footer>
+
 </body>
 </html>
